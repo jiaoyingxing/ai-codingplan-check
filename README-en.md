@@ -87,4 +87,4 @@ Requires Obsidian `1.11.4` or later; both desktop and mobile are supported.
 
 - Open source under [MIT](LICENSE).
 - If a query fails or shows an unusual hint, paste the exact on-screen text into [GitHub Issues](https://github.com/jiaoyingxing/ai-codingplan-check/issues) to help locate it.
-- Community and product updates: search Xiaohongshu for **焦应行** 🔍
+- Community and product updates: search RedNote for **焦应行** 🔍
