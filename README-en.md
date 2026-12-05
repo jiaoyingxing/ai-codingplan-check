@@ -1,24 +1,13 @@
 # AI CodingPlan Check
 
-<p align="center">
-  <a href="https://github.com/jiaoyingxing/ai-codingplan-check/releases">
-    <img alt="Release downloads" src="https://img.shields.io/github/downloads/jiaoyingxing/ai-codingplan-check/total.svg?style=flat-square&label=Release%20downloads" />
-  </a>
-  <a href="https://github.com/jiaoyingxing/ai-codingplan-check/releases">
-    <img alt="Latest release" src="https://img.shields.io/github/v/release/jiaoyingxing/ai-codingplan-check?style=flat-square&label=Latest%20release" />
-  </a>
-  <a href="https://community.obsidian.md/plugins/ai-codingplan-check">
-    <img alt="Obsidian Plugin" src="https://img.shields.io/badge/Obsidian-Plugin-7c3aed?style=flat-square" />
-  </a>
-  <a href="./LICENSE">
-    <img alt="License" src="https://img.shields.io/github/license/jiaoyingxing/ai-codingplan-check?style=flat-square" />
-  </a>
-  <a href="./README.md">
-    <img alt="CN 中文版" src="https://img.shields.io/badge/CN-%E4%B8%AD%E6%96%87%E7%89%88-d32f2f?style=flat-square" />
-  </a>
-  <a href="./README-en.md">
-    <img alt="EN English" src="https://img.shields.io/badge/EN-English-2f6fed?style=flat-square" />
-  </a>
+<p>
+  <a href="https://github.com/jiaoyingxing/ai-codingplan-check/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/jiaoyingxing/ai-codingplan-check/total.svg?style=flat-square&label=Release%20downloads&logo=github" height="24" /></a>
+  <a href="https://github.com/jiaoyingxing/ai-codingplan-check/releases"><img alt="Last release" src="https://img.shields.io/github/release-date/jiaoyingxing/ai-codingplan-check?style=flat-square&label=Last%20release&logo=github" height="24" /></a>
+  <a href="https://community.obsidian.md/plugins/ai-codingplan-check"><img alt="Obsidian Community Plugin" src="https://img.shields.io/badge/Obsidian-Community%20Plugin-7C3AED?style=flat-square&logo=obsidian&logoColor=white" height="24" /></a>
+  <img alt="Obsidian version requirement" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjiaoyingxing%2Fai-codingplan-check%2Fmain%2Fmanifest.json&query=%24.minAppVersion&label=Obsidian&suffix=%2B&color=7C3AED&logo=obsidian&logoColor=white&style=flat-square" height="24" />
+  <a href="./LICENSE"><img alt="License" src="https://img.shields.io/github/license/jiaoyingxing/ai-codingplan-check?style=flat-square" height="24" /></a>
+  <a href="./README.md"><img alt="CN 中文版" src="https://img.shields.io/badge/CN-%E4%B8%AD%E6%96%87%E7%89%88-d32f2f?style=flat-square" height="24" /></a>
+  <a href="./README-en.md"><img alt="EN English" src="https://img.shields.io/badge/EN-English-2f6fed?style=flat-square" height="24" /></a>
 </p>
 
 If you subscribe to more than one AI coding service at the same time—or hold more than one account with the same service—you can review the remaining quota of each AI coding plan in an Obsidian side panel, aggregated in one place instead of opening every official web console.
