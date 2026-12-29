@@ -1,4 +1,4 @@
-import { ItemView, Menu, WorkspaceLeaf, setIcon, setTooltip } from "obsidian";
+import { ItemView, Menu, Platform, WorkspaceLeaf, setIcon, setTooltip } from "obsidian";
 import type AiCodingplanCheckPlugin from "./main";
 import { sortAccountRows } from "./account-sort";
 import { getAdapter } from "./adapters";
@@ -9,6 +9,12 @@ import { STR } from "./strings";
 import { decryptSecret } from "./secret-crypto";
 import { describeError } from "./settings";
 import type { AccountRecord, QuotaSnapshot, SortDir, SortKey } from "./types";
+import {
+	addSortSubmenu,
+	populateSortMenu,
+	QUOTA_VIEW_ACTION_ORDER,
+	usesHostNativeViewActions,
+} from "./view-actions";
 
 export const VIEW_TYPE_QUOTA_PANEL = "ai-codingplan-check-panel";
 
@@ -20,8 +26,8 @@ function providerLabel(account: AccountRecord): string {
  *  行 = 服务商名 + 灰别名 + 总用量%右锚（行背景即总进度条，口径见 quota-summary）；
  *  短窗口用尽时行尾只留时钟回退图标，末位总窗口满时照旧显示 100%；
  *  展开体 = 融合单行窗口（label | 高条内嵌% | 重置时间右）。
- *  页动作在内容顶部 nav-header 固定工具行（刷新全部/打开设置/排序 Menu/全部展开收起），
- *  列表在 .qk-scroll 内独立滚动（桌面侧栏 app.css 隐藏 .view-header，addAction 不可见）；
+ *  页动作：旧界面在内容顶部 nav-header 固定工具行（刷新全部/打开设置/排序 Menu/全部展开收起）；
+ *  1.16.2 原生手机由 ItemView.onPaneMenu 把动作与排序子菜单加入宿主“更多选项”。列表在 .qk-scroll 内独立滚动；
  *  排序复用核心资源管理器模式（按钮 + Menu 弹框勾选），共享快照缓存驱动额度/重置排序；
  *  排序选择持久化在 settings.sort（唯一状态源，本视图不另存副本）。 */
 export class QuotaView extends ItemView {
@@ -66,8 +72,9 @@ export class QuotaView extends ItemView {
 	 *  ——桌面端 app.css 对侧栏 .view-header 直接 display:none，页动作只能放内容内。 */
 	private renderPanel(): void {
 		const { contentEl } = this;
+		const useNativeViewActions = this.usesHostNativeViewActions();
 		contentEl.empty();
-		this.renderToolbar(contentEl);
+		if (!useNativeViewActions) this.renderToolbar(contentEl);
 		// 先启动一次磁盘副本同步（接收方以磁盘为准、导出方只补空），各账号取数前共用。
 		this.copySync = this.plugin.syncCopiesFromDisk().catch((error) => {
 			console.warn("[ai-codingplan-check] 读取加密副本失败：", error);
@@ -76,6 +83,7 @@ export class QuotaView extends ItemView {
 		const accounts = this.plugin.settings.accounts.filter((account) => account.enabled);
 		if (accounts.length === 0) {
 			this.renderEmptyState(page);
+			this.updateCollapseToggle();
 			return;
 		}
 		const list = page.createDiv("qk-list");
@@ -106,21 +114,73 @@ export class QuotaView extends ItemView {
 		this.createNavButton(buttons, "settings", STR.openSettings, () => this.plugin.openPluginSettings());
 		this.createNavButton(buttons, "arrow-up-narrow-wide", STR.sortBy, (evt) => this.showSortMenu(evt));
 		// 展开/收起固定最右（用户拍板）：设置按钮在其左侧。
-		this.collapseButtonEl = this.createNavButton(buttons, "chevrons-up-down", STR.expandAll, () => {
-			const items = Array.from(this.contentEl.querySelectorAll<HTMLDetailsElement>("details.qk-account"));
-			const target = items.some((item) => !item.open);
-			for (const item of items) item.open = target;
-			this.updateCollapseToggle();
-		});
+		this.collapseButtonEl = this.createNavButton(buttons, "chevrons-up-down", STR.expandAll, () => this.toggleAllAccounts());
+	}
+
+	private usesHostNativeViewActions(): boolean {
+		return usesHostNativeViewActions(this.app, Platform.isMobile);
+	}
+
+	/** 1.16.2 原生手机的“更多选项”走公开 onPaneMenu；每次展开菜单都按当前 DOM 重组，
+	 *  简单动作直接入菜单，排序作为真正的嵌套子菜单挂入同一个 Menu。 */
+	onPaneMenu(menu: Menu, source: string): void {
+		super.onPaneMenu(menu, source);
+		if (source !== "more-options" || !this.usesHostNativeViewActions()) return;
+		for (const action of QUOTA_VIEW_ACTION_ORDER) {
+			switch (action) {
+				case "refresh":
+					this.addNativePaneAction(menu, "refresh-cw", STR.refreshAll, () => this.renderPanel());
+					break;
+				case "settings":
+					this.addNativePaneAction(menu, "settings", STR.openSettings, () => this.plugin.openPluginSettings());
+					break;
+				case "sort":
+					addSortSubmenu(
+						menu,
+						this.plugin.settings.sort,
+						STR.sortBy,
+						STR,
+						(key, dir) => this.applySortChoice(key, dir),
+					);
+					break;
+				case "collapse": {
+					const collapse = this.collapseActionState();
+					this.addNativePaneAction(menu, collapse.icon, collapse.label, () => this.toggleAllAccounts());
+					break;
+				}
+			}
+		}
+	}
+
+	private addNativePaneAction(menu: Menu, icon: string, title: string, run: () => void): void {
+		menu.addItem((item) =>
+			item.setTitle(title).setIcon(icon).setSection("nav").onClick(run),
+		);
+	}
+
+	private toggleAllAccounts(): void {
+		const items = Array.from(this.contentEl.querySelectorAll<HTMLDetailsElement>("details.qk-account"));
+		const target = items.some((item) => !item.open);
+		for (const item of items) item.open = target;
+		this.updateCollapseToggle();
 	}
 
 	/** 从 DOM 推导展开/收起按钮的图标与报名：有收起行 → 呈现"全部展开"，全开 → 呈现"全部收起"。 */
 	private updateCollapseToggle(): void {
 		if (!this.collapseButtonEl) return;
+		const { icon, label } = this.collapseActionState();
+		setIcon(this.collapseButtonEl, icon);
+		this.collapseButtonEl.setAttribute("aria-label", label);
+		setTooltip(this.collapseButtonEl, label);
+	}
+
+	private collapseActionState(): { icon: string; label: string } {
 		const items = Array.from(this.contentEl.querySelectorAll<HTMLDetailsElement>("details.qk-account"));
-		const shouldExpand = items.some((item) => !item.open);
-		setIcon(this.collapseButtonEl, shouldExpand ? "chevrons-up-down" : "chevrons-down-up");
-		this.collapseButtonEl.setAttribute("aria-label", shouldExpand ? STR.expandAll : STR.collapseAll);
+		const shouldExpand = items.length === 0 || items.some((item) => !item.open);
+		return {
+			icon: shouldExpand ? "chevrons-up-down" : "chevrons-down-up",
+			label: shouldExpand ? STR.expandAll : STR.collapseAll,
+		};
 	}
 
 	private createNavButton(
@@ -190,27 +250,14 @@ export class QuotaView extends ItemView {
 	 *  选中即写 settings 持久化（重启沿用），再重排既有行。 */
 	private showSortMenu(evt: MouseEvent): void {
 		const menu = new Menu();
-		const current = this.plugin.settings.sort;
-		const add = (label: string, key: SortKey, dir: SortDir) =>
-			menu.addItem((item) =>
-				item
-					.setTitle(label)
-					.setChecked(current.key === key && current.dir === dir)
-					.onClick(() => {
-						this.plugin.settings.sort = { key, dir };
-						void this.plugin.saveSettings();
-						this.applySort();
-					}),
-			);
-		add(STR.sortProviderAsc, "provider", "asc");
-		add(STR.sortProviderDesc, "provider", "desc");
-		menu.addSeparator();
-		add(STR.sortUsageDesc, "usage", "desc");
-		add(STR.sortUsageAsc, "usage", "asc");
-		menu.addSeparator();
-		add(STR.sortResetAsc, "reset", "asc");
-		add(STR.sortResetDesc, "reset", "desc");
+		populateSortMenu(menu, this.plugin.settings.sort, STR, (key, dir) => this.applySortChoice(key, dir));
 		menu.showAtMouseEvent(evt);
+	}
+
+	private applySortChoice(key: SortKey, dir: SortDir): void {
+		this.plugin.settings.sort = { key, dir };
+		void this.plugin.saveSettings();
+		this.applySort();
 	}
 
 	private renderEmptyState(container: HTMLElement): void {

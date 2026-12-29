@@ -65,6 +65,8 @@ export default class AiCodingplanCheckPlugin extends Plugin {
 		this.addCommand({
 			id: "open-quota-panel",
 			name: STR.commandOpen,
+			// Same glyph as the ribbon entry that opens this same panel.
+			icon: "gauge",
 			callback: () => void this.activateView(),
 		});
 	}

@@ -1,11 +1,20 @@
 /* AI CodingPlan Check —— 全部基于 Obsidian 原生 CSS 变量，不引入外部 UI 体系 */
 
-/* 主视图：工具行贴顶但保留原生 nav-header 呼吸感（EasySync 口径：不加自定上内边距），滚动权在 .qk-scroll */
+/* 主视图：桌面与旧界面工具行贴顶，呼吸感交给原生 nav-header；原生手机另在下方留顶部间距。
+   滚动权在 .qk-scroll。 */
 .workspace-leaf-content > .view-content.qk-view {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
 	padding: 0 var(--size-4-3) var(--size-4-3);
+}
+
+/* 1.16.2 原生手机侧栏：宿主抽屉只给内容留 48px，而原生标题与操作区更高，
+   首张账号卡会压进标题栏。沿用 EasySync 的 12px 顶部呼吸位，仅在原生手机生效。 */
+body.is-mobile.is-phone.has-native-chrome
+	.workspace-leaf-content
+	> .view-content.qk-view {
+	padding-top: var(--size-4-3, 12px);
 }
 
 .qk-scroll {

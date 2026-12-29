@@ -52,7 +52,7 @@ Note: a session cookie equals your login state and carries more privilege than a
 
 1. Install and enable **AI CodingPlan Check** from Obsidian settings → third-party plugins.
 2. Add an account: settings → **AI CodingPlan Check** → "Add account"; choose the plan source, set an alias, paste the credential, and click "Test and save". The plugin verifies connectivity first and then pulls your plan details automatically.
-3. View quotas: click the gauge icon on the left ribbon, or run "Open quota panel" from the command palette; cards are grouped by service, each card can refresh individually, and the toolbar row supports refresh-all, sorting, and expand / collapse.
+3. View quotas: click the gauge icon on the left ribbon, or run "Open quota panel" from the command palette; cards are grouped by service, each card can refresh individually, and the toolbar row supports refresh-all, sorting, and expand / collapse (in Obsidian 1.16.2's native mobile interface, these actions are in the sidebar's More options menu).
 
 Requires Obsidian `1.11.4` or later; both desktop and mobile are supported.
 
